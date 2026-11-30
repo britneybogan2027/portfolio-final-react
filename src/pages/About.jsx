@@ -1,4 +1,6 @@
 
+import { Link } from "react-router-dom";
+
 function About() {
   return (
     <main id="main-content">
@@ -204,9 +206,11 @@ function About() {
             value innovation and collaboration.
           </p>
 
-          <a href="/projects" className="btn">
-            Explore My Projects
-          </a>
+          
+            <Link to="/projects" className="btn">
+                Explore My Projects
+            </Link>
+
         </div>
       </section>
 
