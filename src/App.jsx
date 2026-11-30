@@ -1,7 +1,13 @@
 
-import "./App.css";
+import { useEffect } from "react";
+import {
+  HashRouter,
+  Routes,
+  Route,
+  useLocation
+} from "react-router-dom";
 
-import { HashRouter, Routes, Route } from "react-router-dom";
+import "./App.css";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -11,9 +17,32 @@ import About from "./pages/About";
 import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
 
+// Update the browser title when the page changes.
+function PageTitle() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const pageTitles = {
+      "/": "Home | Britney Bogan",
+      "/about": "About Me | Britney Bogan",
+      "/projects": "Projects | Britney Bogan",
+      "/contact": "Contact | Britney Bogan"
+    };
+
+    document.title =
+      pageTitles[location.pathname] ||
+      "Britney Bogan | Computer Science Portfolio";
+
+  }, [location.pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <HashRouter>
+      <PageTitle />
+
       <Header />
 
       <Routes>
