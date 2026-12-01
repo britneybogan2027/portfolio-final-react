@@ -1,52 +1,53 @@
 
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-const projects = [
-  {
-    name: "C Final Boss Game",
-    area: "C Programming",
-    technologies: "C",
-    description:
-      "Developed a text-based game featuring map navigation, player movement, and file-based save functionality."
-  },
-  {
-    name: "Simple Command Shell",
-    area: "Systems Programming",
-    technologies: "C, Linux/Unix",
-    description:
-      "Created a command-line shell to practice process execution, system calls, and command handling."
-  },
-  {
-    name: "Multithreading Project",
-    area: "C Programming",
-    technologies: "C, Threads",
-    description:
-      "Completed a programming project exploring threads, concurrency, and operating system concepts."
-  },
-  {
-    name: "Stock Market Dashboard",
-    area: "Operating Systems",
-    technologies: "JavaScript, JSON, HTML, CSS",
-    description:
-      "Built a dashboard that displays stock information and uses JSON data as a fallback."
-  },
-  {
-    name: "CPU Scheduling Simulator",
-    area: "Operating Systems",
-    technologies: "Scheduling Algorithms",
-    description:
-      "Compared First-Come, First-Served scheduling with Preemptive Shortest Job First using simulation results."
-  },
-  {
-    name: "Personal Portfolio Website",
-    area: "Web Design and Development",
-    technologies: "HTML, CSS, JavaScript, React",
-    description:
-      "Designed a responsive personal website with navigation, an accessible project table, form validation, and a dark mode feature."
-  }
-];
+const PROJECTS_API =
+  "https://yubvfvuzfyhhybbepajf.supabase.co/functions/v1/get-projects";
 
 function Projects() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProjects() {
+      try {
+        const response = await fetch(PROJECTS_API, {
+          method: "GET",
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to retrieve projects.");
+        }
+
+        const result = await response.json();
+
+        if (!Array.isArray(result.projects)) {
+          throw new Error("Invalid projects response.");
+        }
+
+        setProjects(result.projects);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.error("Project loading error:", err);
+          setError("Unable to load projects. Please try again later.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadProjects();
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <main id="main-content">
 
@@ -105,14 +106,34 @@ function Projects() {
               </thead>
 
               <tbody>
-                {projects.map((project) => (
-                  <tr key={project.name}>
-                    <th scope="row">{project.name}</th>
-                    <td>{project.area}</td>
-                    <td>{project.technologies}</td>
-                    <td>{project.description}</td>
+                {loading ? (
+                  <tr>
+                    <td colSpan={4} role="status">
+                      Loading projects from database...
+                    </td>
                   </tr>
-                ))}
+                ) : error ? (
+                  <tr>
+                    <td colSpan={4} role="alert">
+                      {error}
+                    </td>
+                  </tr>
+                ) : projects.length === 0 ? (
+                  <tr>
+                    <td colSpan={4}>
+                      No projects are currently available.
+                    </td>
+                  </tr>
+                ) : (
+                  projects.map((project) => (
+                    <tr key={project.id}>
+                      <th scope="row">{project.title}</th>
+                      <td>{project.category}</td>
+                      <td>{project.technologies}</td>
+                      <td>{project.description}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
 
             </table>
@@ -195,11 +216,9 @@ function Projects() {
             with others in the technology industry.
           </p>
 
-          
           <Link to="/contact" className="btn">
             Contact Me
           </Link>
-
         </div>
       </section>
 
