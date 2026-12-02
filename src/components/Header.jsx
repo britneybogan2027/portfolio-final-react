@@ -60,6 +60,24 @@ function Header() {
             </li>
 
             <li>
+              <NavLink to="/education">
+                Education
+              </NavLink>
+            </li>
+
+            <li>
+              <NavLink to="/experience">
+                Experience
+              </NavLink>
+            </li>
+
+            <li>
+              <NavLink to="/leadership">
+                Leadership
+              </NavLink>
+            </li>
+
+            <li>
               <NavLink to="/projects">
                 Projects
               </NavLink>
